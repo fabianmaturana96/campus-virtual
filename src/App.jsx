@@ -17,13 +17,13 @@ import {
   LogOut,
   Image,
   Download,
-  FileText,
-  Video
+  FileText
 } from 'lucide-react'
 
 import { useEffect, useState } from 'react'
 import Auth from './Auth'
 import Admin from './Admin'
+import Evaluaciones from './Evaluaciones'
 import { supabase } from './supabase'
 
 const modules = [
@@ -60,6 +60,9 @@ function App() {
   const [cargandoProductos, setCargandoProductos] = useState(false)
   const [errorProductos, setErrorProductos] = useState('')
   const [productoAbierto, setProductoAbierto] = useState(null)
+
+  // Guarda desde dónde se ingresó al catálogo
+  const [origenCatalogo, setOrigenCatalogo] = useState('Inicio')
 
   const [recursosBiblioteca, setRecursosBiblioteca] = useState([])
   const [cargandoBiblioteca, setCargandoBiblioteca] = useState(false)
@@ -369,7 +372,7 @@ function App() {
         </div>
       </aside>
 
-      <main className="min-w-0 flex-1 pb-20 md:pb-0">
+      <main className="min-w-0 flex-1 pb-24 md:pb-0">
 
         {/* ENCABEZADO */}
         <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-[#10243B]/10 bg-[#D5E0EC] px-4 md:h-20 md:px-10">
@@ -450,6 +453,59 @@ function App() {
         {active === 'Administración' ? (
           <Admin />
 
+        ) : active === 'Evaluaciones' ? (
+
+          <Evaluaciones />
+
+        ) : active === 'Productos' ? (
+
+          /* SELECCIÓN DE MARCAS EN PRODUCTOS */
+          <div className="mx-auto max-w-7xl space-y-7 p-4 sm:p-6 md:p-10">
+            <section>
+              <h2 className="text-3xl font-black">Catálogo de productos</h2>
+              <p className="mt-2 text-sm text-slate-600">
+                Selecciona una marca para explorar sus productos y características.
+              </p>
+            </section>
+
+            <div className="grid gap-5 sm:grid-cols-2 md:grid-cols-3">
+              {brands.map(brand => (
+                <button
+                  key={brand.name}
+                  onClick={() => {
+                    setOrigenCatalogo('Productos')
+                    setProductoAbierto(null)
+                    setActive(brand.name)
+                  }}
+                  className="group rounded-2xl border border-[#10243B]/10 bg-[#D5E0EC] p-6 text-left shadow-sm transition hover:-translate-y-1 hover:shadow-md"
+                >
+                  <div
+                    className="mb-6 h-1.5 w-14 rounded-full"
+                    style={{ background: brand.color }}
+                  />
+
+                  <h3 className="text-2xl font-black tracking-wide">
+                    {brand.name}
+                  </h3>
+
+                  <p className="mt-2 text-sm text-slate-600">
+                    {brand.detail}
+                  </p>
+
+                  <div className="mt-7 flex items-center justify-between">
+                    <span className="text-sm font-bold text-[#1769AA]">
+                      Explorar catálogo
+                    </span>
+                    <ArrowUpRight
+                      size={19}
+                      className="text-[#1769AA] transition group-hover:translate-x-1 group-hover:-translate-y-1"
+                    />
+                  </div>
+                </button>
+              ))}
+            </div>
+          </div>
+
         ) : active === 'Inicio' ? (
 
           <div className="mx-auto max-w-7xl space-y-7 p-4 sm:p-6 md:space-y-10 md:p-10">
@@ -515,7 +571,11 @@ function App() {
                     <h4 className="text-2xl font-black tracking-wide">{brand.name}</h4>
                     <p className="mt-2 text-xs text-slate-600">{brand.detail}</p>
                     <button
-                      onClick={() => setActive(brand.name)}
+                      onClick={() => {
+                        setOrigenCatalogo('Inicio')
+                        setProductoAbierto(null)
+                        setActive(brand.name)
+                      }}
                       className="mt-6 flex items-center gap-2 text-xs font-semibold text-[#1769AA]"
                     >
                       Explorar marca <ArrowUpRight size={15} />
@@ -549,12 +609,12 @@ function App() {
             <section>
               <button
                 onClick={() => {
-                  setActive('Inicio')
+                  setActive(origenCatalogo)
                   setProductoAbierto(null)
                 }}
                 className="mb-5 text-sm font-semibold text-[#1769AA] hover:underline"
               >
-                ← Volver al inicio
+                ← Volver a {origenCatalogo === 'Productos' ? 'Productos' : 'Inicio'}
               </button>
               <h2 className="text-3xl font-black">{active}</h2>
               <p className="mt-2 text-sm text-slate-600">Explora los productos y conoce sus características.</p>
@@ -830,17 +890,26 @@ function App() {
         )}
 
         {/* NAVEGACIÓN INFERIOR MÓVIL */}
-        <nav className="fixed bottom-0 left-0 right-0 z-20 grid grid-cols-5 border-t border-slate-200 bg-white px-1 py-2 shadow-lg md:hidden">
+        <nav className="fixed bottom-0 left-0 right-0 z-20 grid grid-cols-5 gap-1 border-t border-slate-200 bg-white px-2 py-2 shadow-lg md:hidden">
           {navigation.map(([Icon, label]) => (
             <button
               key={label}
-              onClick={() => setActive(label)}
-              className={`flex flex-col items-center gap-1 py-1 text-[10px] ${
-                active === label ? 'font-bold text-[#1769AA]' : 'text-slate-500'
+              onClick={() => {
+                setActive(label)
+                setMenuOpen(false)
+                setProductoAbierto(null)
+                setRecursoAbierto(null)
+              }}
+              className={`flex min-w-0 flex-col items-center justify-center gap-2 rounded-lg px-1 py-2 text-center transition ${
+                active === label
+                  ? 'font-bold text-[#1769AA]'
+                  : 'text-slate-500 hover:bg-slate-100'
               }`}
             >
-              <Icon size={20} />
-              <span>{label}</span>
+              <Icon size={21} className="shrink-0" />
+              <span className="w-full text-[9px] leading-tight tracking-tight">
+                {label}
+              </span>
             </button>
           ))}
         </nav>

@@ -4,9 +4,10 @@ import {
   Users, GraduationCap, Smartphone, ClipboardCheck, BookOpen,
   ArrowLeft, RefreshCw, UserRound, Upload, FileText, Image,
   Download, LoaderCircle, CheckCircle, AlertCircle, Pencil,
-  Trash2, ArrowUp, ArrowDown, Save, X, Video
+  Trash2, ArrowUp, ArrowDown, Save, X
 } from 'lucide-react'
 import { supabase } from './supabase'
+import AdminEvaluaciones from './AdminEvaluaciones'
 
 const BUCKET = 'Campus contenido'
 
@@ -213,7 +214,6 @@ export default function Admin() {
     } catch (err) {
       console.error('Error al subir contenido:', err)
       if (ruta) {
-        // Si el registro no se creó, intenta limpiar el archivo huérfano.
         await supabase.storage.from(BUCKET).remove([ruta])
       }
       setError(err.message || 'No se pudo subir el contenido.')
@@ -741,6 +741,8 @@ export default function Admin() {
               )}
             </div>
           </div>
+        ) : seccionActiva === 'Evaluaciones' ? (
+          <AdminEvaluaciones />
         ) : (
           <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
             <h3 className="text-lg font-bold">Administrar {seccionActiva.toLowerCase()}</h3>
