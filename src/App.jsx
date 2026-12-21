@@ -5,7 +5,6 @@ import {
   Smartphone,
   ClipboardCheck,
   Library,
-  Users,
   Settings,
   Search,
   Bell,
@@ -45,8 +44,7 @@ const navigation = [
   [GraduationCap, 'Capacitaciones'],
   [Smartphone, 'Productos'],
   [ClipboardCheck, 'Evaluaciones'],
-  [Library, 'Biblioteca'],
-  [Users, 'Comunidad']
+  [Library, 'Biblioteca']
 ]
 
 const BUCKET = 'Campus contenido'
@@ -359,13 +357,9 @@ function App() {
         </nav>
 
         <div className="mt-auto border-t border-white/15 pt-5">
-          <div className="flex items-center gap-3 text-sm text-slate-300">
-            <Settings size={18} /> Configuración
-          </div>
-
           <button
             onClick={cerrarSesion}
-            className="mt-4 flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm text-slate-300 hover:bg-white/10 hover:text-white"
+            className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm text-slate-300 hover:bg-white/10 hover:text-white"
           >
             <LogOut size={18} />
             Cerrar sesión
@@ -837,7 +831,7 @@ function App() {
 
         {/* NAVEGACIÓN INFERIOR MÓVIL */}
         <nav className="fixed bottom-0 left-0 right-0 z-20 grid grid-cols-5 border-t border-slate-200 bg-white px-1 py-2 shadow-lg md:hidden">
-          {navigation.filter((_, index) => index !== 5).map(([Icon, label]) => (
+          {navigation.map(([Icon, label]) => (
             <button
               key={label}
               onClick={() => setActive(label)}
