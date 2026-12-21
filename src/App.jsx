@@ -396,8 +396,24 @@ function App() {
           <div className="flex items-center gap-3 md:gap-5">
             <Search className="text-slate-500" size={19} />
             <Bell className="text-slate-500" size={19} />
-            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#1769AA] text-sm font-bold text-white">
-              CV
+
+            {/* AVATAR CON INICIALES DEL USUARIO */}
+            <div
+              title={perfil?.nombre || session.user.email || 'Usuario'}
+              className="flex h-9 w-9 items-center justify-center rounded-full bg-[#1769AA] text-sm font-bold text-white"
+            >
+              {(() => {
+                const nombre = (perfil?.nombre || session.user.email || '').trim()
+                const palabras = nombre.split(/\s+/).filter(Boolean)
+
+                if (palabras.length >= 2) {
+                  return `${palabras[0][0]}${palabras[palabras.length - 1][0]}`.toUpperCase()
+                }
+
+                return palabras.length === 1
+                  ? palabras[0].substring(0, 2).toUpperCase()
+                  : 'CV'
+              })()}
             </div>
           </div>
         </header>
