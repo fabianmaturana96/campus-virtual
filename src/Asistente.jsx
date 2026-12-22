@@ -11,7 +11,7 @@ import {
   Info
 } from 'lucide-react'
 
-const API_URL = 'http://localhost:5175/'
+const API_URL = "https://austral-ai.fabianmaturana96.workers.dev/";
 
 const marcas = ['TODAS', 'TECNO', 'XIAOMI', 'SHARP']
 
