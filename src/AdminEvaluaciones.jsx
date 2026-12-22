@@ -293,31 +293,61 @@ export default function AdminEvaluaciones() {
     setError('')
     setMensaje('')
 
-    const opcionesValidas = opcionesEdicion.filter(
-      o => o.texto.trim()
-    )
+    const item = preguntas.find(p => p.id === preguntaEditando)
 
-    if (!textoPreguntaEdicion.trim()) {
-      setError('El enunciado no puede quedar vacío.')
-      return
-    }
-
-    if (opcionesValidas.length < 2) {
-      setError('La pregunta debe tener al menos dos alternativas.')
-      return
-    }
-
-    if (!opcionesValidas[correctaEdicion]) {
-      setError('Selecciona una respuesta correcta válida.')
+    if (!item) {
+      setError('No se encontró la pregunta.')
       return
     }
 
     setGuardando(true)
 
     try {
-      const item = preguntas.find(p => p.id === preguntaEditando)
+      // En evaluaciones publicadas solo se modifica la alternativa correcta.
+      // Se conservan los textos y los IDs para no alterar los intentos existentes.
+      if (evaluacionActiva.estado === 'publicada') {
+        const alternativaCorrecta = opcionesEdicion[correctaEdicion]
 
-      if (!item) throw new Error('No se encontró la pregunta.')
+        if (!alternativaCorrecta?.id) {
+          throw new Error('No se encontró la alternativa seleccionada.')
+        }
+
+        const { error: desmarcarError } = await supabase
+          .from('evaluacion_opciones')
+          .update({ es_correcta: false })
+          .eq('pregunta_id', preguntaEditando)
+
+        if (desmarcarError) throw desmarcarError
+
+        const { error: marcarError } = await supabase
+          .from('evaluacion_opciones')
+          .update({ es_correcta: true })
+          .eq('id', alternativaCorrecta.id)
+
+        if (marcarError) throw marcarError
+
+        setPreguntaEditando(null)
+        setMensaje('Respuesta correcta actualizada. Los intentos y las notas existentes se conservaron.')
+        await abrirEvaluacion(evaluacionActiva)
+        return
+      }
+
+      // Edición completa para evaluaciones en borrador.
+      const opcionesValidas = opcionesEdicion.filter(
+        o => o.texto.trim()
+      )
+
+      if (!textoPreguntaEdicion.trim()) {
+        throw new Error('El enunciado no puede quedar vacío.')
+      }
+
+      if (opcionesValidas.length < 2) {
+        throw new Error('La pregunta debe tener al menos dos alternativas.')
+      }
+
+      if (!opcionesValidas[correctaEdicion]) {
+        throw new Error('Selecciona una respuesta correcta válida.')
+      }
 
       const { error: preguntaError } = await supabase
         .from('evaluacion_preguntas')
@@ -326,7 +356,6 @@ export default function AdminEvaluaciones() {
 
       if (preguntaError) throw preguntaError
 
-      // Primero se desmarca la respuesta correcta anterior.
       const { error: desmarcarError } = await supabase
         .from('evaluacion_opciones')
         .update({ es_correcta: false })
@@ -857,14 +886,22 @@ export default function AdminEvaluaciones() {
                         <X size={16} />
                       </button>
                     </div>
+
+                    {evaluacionActiva.estado === 'publicada' && (
+                      <p className="rounded-lg bg-blue-50 p-3 text-sm text-blue-800">
+                        Esta evaluación ya está publicada. Solo puedes cambiar la alternativa correcta.
+                      </p>
+                    )}
+
                     <div>
                       <label className="mb-2 block text-sm font-semibold">Enunciado</label>
                       <textarea
                         required
+                        disabled={evaluacionActiva.estado === 'publicada'}
                         value={textoPreguntaEdicion}
                         onChange={e => setTextoPreguntaEdicion(e.target.value)}
                         rows={3}
-                        className="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm"
+                        className="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm disabled:bg-slate-100 disabled:text-slate-500"
                       />
                     </div>
                     <div className="space-y-3">
@@ -883,8 +920,9 @@ export default function AdminEvaluaciones() {
                           </span>
                           <input
                             value={opcion.texto}
+                            disabled={evaluacionActiva.estado === 'publicada'}
                             onChange={e => actualizarOpcionEdicion(i, e.target.value)}
-                            className="min-w-0 flex-1 rounded-xl border border-slate-300 px-4 py-3 text-sm"
+                            className="min-w-0 flex-1 rounded-xl border border-slate-300 px-4 py-3 text-sm disabled:bg-slate-100 disabled:text-slate-500"
                           />
                         </div>
                       ))}
@@ -907,7 +945,8 @@ export default function AdminEvaluaciones() {
                         </p>
                         <h4 className="mt-2 font-bold">{item.pregunta}</h4>
                       </div>
-                      {evaluacionActiva.estado === 'borrador' && (
+
+                      {evaluacionActiva.estado !== 'cerrada' && (
                         <div className="flex gap-2">
                           <button
                             onClick={() => iniciarEdicionPregunta(item)}
@@ -916,13 +955,16 @@ export default function AdminEvaluaciones() {
                           >
                             <Pencil size={16} />
                           </button>
-                          <button
-                            onClick={() => eliminarPregunta(item)}
-                            className="rounded-lg border border-red-200 p-2 text-red-600 hover:bg-red-50"
-                            title="Eliminar pregunta"
-                          >
-                            <Trash2 size={16} />
-                          </button>
+
+                          {evaluacionActiva.estado === 'borrador' && (
+                            <button
+                              onClick={() => eliminarPregunta(item)}
+                              className="rounded-lg border border-red-200 p-2 text-red-600 hover:bg-red-50"
+                              title="Eliminar pregunta"
+                            >
+                              <Trash2 size={16} />
+                            </button>
+                          )}
                         </div>
                       )}
                     </div>

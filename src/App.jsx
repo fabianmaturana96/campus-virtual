@@ -1,4 +1,3 @@
-
 import {
   LayoutDashboard,
   GraduationCap,
@@ -6,8 +5,6 @@ import {
   ClipboardCheck,
   Library,
   Settings,
-  Search,
-  Bell,
   ArrowUpRight,
   BookOpen,
   PlayCircle,
@@ -17,13 +14,17 @@ import {
   LogOut,
   Image,
   Download,
-  FileText
+  FileText,
+  TrendingUp,
+  Bot
 } from 'lucide-react'
 
 import { useEffect, useState } from 'react'
 import Auth from './Auth'
 import Admin from './Admin'
 import Evaluaciones from './Evaluaciones'
+import Rendimiento from './Rendimiento'
+import Asistente from './Asistente'
 import { supabase } from './supabase'
 
 const modules = [
@@ -44,7 +45,9 @@ const navigation = [
   [GraduationCap, 'Capacitaciones'],
   [Smartphone, 'Productos'],
   [ClipboardCheck, 'Evaluaciones'],
-  [Library, 'Biblioteca']
+  [Library, 'Biblioteca'],
+  [TrendingUp, 'Rendimiento'],
+  [Bot, 'Asistente IA']
 ]
 
 const BUCKET = 'Campus contenido'
@@ -207,7 +210,6 @@ function App() {
       cancelado = true
     }
   }, [active])
-
   // Cargar Biblioteca
   useEffect(() => {
     let cancelado = false
@@ -391,9 +393,6 @@ function App() {
           </div>
 
           <div className="flex items-center gap-3 md:gap-5">
-            <Search className="text-slate-500" size={19} />
-            <Bell className="text-slate-500" size={19} />
-
             {/* AVATAR CON INICIALES DEL USUARIO */}
             <div
               title={perfil?.nombre || session.user.email || 'Usuario'}
@@ -448,9 +447,129 @@ function App() {
             </div>
           </div>
         )}
+        {/* INICIO */}
+        {active === 'Inicio' ? (
 
-        {/* ADMINISTRACIÓN */}
-        {active === 'Administración' ? (
+          <div className="mx-auto max-w-7xl space-y-10 p-4 sm:p-6 md:p-10">
+            <section className="rounded-3xl bg-[#10243B] p-8 text-white shadow-lg md:p-10">
+              <div className="max-w-2xl">
+                <span className="text-xs font-bold uppercase tracking-[3px] text-blue-300">
+                  AUSTRAL RETAIL
+                </span>
+
+                <h2 className="mt-4 text-3xl font-black md:text-4xl">
+                  Bienvenido a Campus Virtual
+                </h2>
+
+                <p className="mt-4 text-sm leading-7 text-slate-300 md:text-base">
+                  Tu espacio de aprendizaje y desarrollo comercial.
+                  Accede a capacitaciones, conoce nuestros productos,
+                  realiza evaluaciones y encuentra material de apoyo
+                  para mejorar tus resultados.
+                </p>
+              </div>
+            </section>
+
+            {/* MÓDULOS */}
+            <section>
+              <div className="mb-5">
+                <h2 className="text-2xl font-black">
+                  Explora Campus Virtual
+                </h2>
+                <p className="mt-2 text-sm text-slate-600">
+                  Selecciona una sección para comenzar.
+                </p>
+              </div>
+
+              <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+                {modules.map(module => {
+                  const Icon = module.icon
+
+                  return (
+                    <button
+                      key={module.name}
+                      onClick={() => setActive(module.name)}
+                      className="rounded-2xl border border-[#10243B]/10 bg-[#D5E0EC] p-6 text-left shadow-sm transition hover:-translate-y-1 hover:shadow-lg"
+                    >
+                      <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-xl bg-[#1769AA]/10 text-[#1769AA]">
+                        <Icon size={25} />
+                      </div>
+
+                      <h3 className="text-lg font-black">
+                        {module.name}
+                      </h3>
+
+                      <p className="mt-2 text-sm leading-6 text-slate-600">
+                        {module.description}
+                      </p>
+
+                      <div className="mt-5 flex items-center justify-between">
+                        <span className="text-xs font-bold text-[#1769AA]">
+                          {module.count}
+                        </span>
+                        <ArrowUpRight size={18} className="text-[#1769AA]" />
+                      </div>
+                    </button>
+                  )
+                })}
+              </div>
+            </section>
+
+            {/* MARCAS */}
+            <section>
+              <div className="mb-5">
+                <h2 className="text-2xl font-black">
+                  Nuestras marcas
+                </h2>
+                <p className="mt-2 text-sm text-slate-600">
+                  Explora los productos y contenidos de cada marca.
+                </p>
+              </div>
+
+              <div className="grid gap-5 sm:grid-cols-2 md:grid-cols-3">
+                {brands.map(brand => (
+                  <button
+                    key={brand.name}
+                    onClick={() => {
+                      setOrigenCatalogo('Inicio')
+                      setProductoAbierto(null)
+                      setActive('Productos')
+                    }}
+                    className="rounded-2xl border border-[#10243B]/10 bg-[#D5E0EC] p-6 text-left shadow-sm transition hover:-translate-y-1 hover:shadow-lg"
+                  >
+                    <div
+                      className="mb-5 h-2 w-16 rounded-full"
+                      style={{ backgroundColor: brand.color }}
+                    />
+
+                    <h3 className="text-2xl font-black">
+                      {brand.name}
+                    </h3>
+
+                    <p className="mt-2 text-sm text-slate-600">
+                      {brand.detail}
+                    </p>
+
+                    <div className="mt-5 flex items-center gap-2 text-sm font-bold text-[#1769AA]">
+                      Explorar productos
+                      <ArrowUpRight size={17} />
+                    </div>
+                  </button>
+                ))}
+              </div>
+            </section>
+          </div>
+
+        ) : active === 'Asistente IA' ? (
+
+          <Asistente />
+
+        ) : active === 'Rendimiento' ? (
+
+          <Rendimiento perfil={perfil} />
+
+        ) : active === 'Administración' ? (
+
           <Admin />
 
         ) : active === 'Evaluaciones' ? (
@@ -477,179 +596,86 @@ function App() {
                     setProductoAbierto(null)
                     setActive(brand.name)
                   }}
-                  className="group rounded-2xl border border-[#10243B]/10 bg-[#D5E0EC] p-6 text-left shadow-sm transition hover:-translate-y-1 hover:shadow-md"
+                  className="rounded-2xl border border-[#10243B]/10 bg-[#D5E0EC] p-6 text-left shadow-sm transition hover:-translate-y-1 hover:shadow-lg"
                 >
                   <div
-                    className="mb-6 h-1.5 w-14 rounded-full"
-                    style={{ background: brand.color }}
+                    className="mb-5 h-2 w-16 rounded-full"
+                    style={{ backgroundColor: brand.color }}
                   />
-
-                  <h3 className="text-2xl font-black tracking-wide">
-                    {brand.name}
-                  </h3>
-
-                  <p className="mt-2 text-sm text-slate-600">
-                    {brand.detail}
-                  </p>
-
-                  <div className="mt-7 flex items-center justify-between">
-                    <span className="text-sm font-bold text-[#1769AA]">
-                      Explorar catálogo
-                    </span>
-                    <ArrowUpRight
-                      size={19}
-                      className="text-[#1769AA] transition group-hover:translate-x-1 group-hover:-translate-y-1"
-                    />
+                  <h3 className="text-2xl font-black">{brand.name}</h3>
+                  <p className="mt-2 text-sm text-slate-600">{brand.detail}</p>
+                  <div className="mt-5 flex items-center gap-2 text-sm font-bold text-[#1769AA]">
+                    Ver productos <ArrowUpRight size={17} />
                   </div>
                 </button>
               ))}
             </div>
           </div>
 
-        ) : active === 'Inicio' ? (
-
-          <div className="mx-auto max-w-7xl space-y-7 p-4 sm:p-6 md:space-y-10 md:p-10">
-            <section className="relative overflow-hidden rounded-2xl bg-[#10243B] p-6 text-white shadow-sm md:rounded-3xl md:p-12">
-              <div className="absolute -right-20 -top-24 h-72 w-72 rounded-full bg-[#1769AA]/40 blur-3xl" />
-              <div className="relative max-w-2xl">
-                <span className="rounded-full border border-blue-300/30 bg-[#1769AA]/30 px-3 py-1 text-[10px] font-bold tracking-widest text-blue-100">
-                  CONOCIMIENTO • CAPACITACIÓN • VENTAS
-                </span>
-                <h2 className="mt-5 text-3xl font-black leading-tight md:mt-6 md:text-5xl">
-                  Bienvenido a <span className="text-blue-300">Campus Virtual.</span>
-                </h2>
-                <p className="mt-4 max-w-lg text-sm leading-7 text-slate-200">
-                  Tu espacio de conocimiento comercial. Aprende sobre productos,
-                  desarrolla tus habilidades y lleva tus ventas al siguiente nivel.
-                </p>
-                <button
-                  onClick={() => setActive('Capacitaciones')}
-                  className="mt-6 flex items-center gap-2 rounded-xl bg-[#1769AA] px-5 py-3 text-sm font-bold text-white hover:bg-blue-600"
-                >
-                  Explorar capacitaciones <ArrowUpRight size={17} />
-                </button>
-              </div>
-            </section>
-
-            <section>
-              <div className="mb-5 flex items-center justify-between">
-                <div>
-                  <h3 className="text-xl font-bold">Centro de aprendizaje</h3>
-                  <p className="mt-1 text-sm text-slate-600">Todo lo que necesitas para mejorar tu desempeño.</p>
-                </div>
-                <BookOpen className="text-[#1769AA]" />
-              </div>
-
-              <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-                {modules.map(({ name, description, icon: Icon, count }) => (
-                  <button
-                    key={name}
-                    onClick={() => setActive(name)}
-                    className="group rounded-2xl border border-[#10243B]/10 bg-[#D5E0EC] p-5 text-left shadow-sm transition hover:-translate-y-1 hover:shadow-md"
-                  >
-                    <div className="mb-5 flex h-11 w-11 items-center justify-center rounded-xl bg-[#1769AA]/10 text-[#1769AA]">
-                      <Icon size={23} />
-                    </div>
-                    <h4 className="font-bold">{name}</h4>
-                    <p className="mt-2 min-h-10 text-xs leading-5 text-slate-600">{description}</p>
-                    <div className="mt-5 flex items-center justify-between text-xs text-slate-500">
-                      {count}
-                      <ArrowUpRight size={16} className="text-[#1769AA]" />
-                    </div>
-                  </button>
-                ))}
-              </div>
-            </section>
-
-            <section>
-              <h3 className="text-xl font-bold">Marcas disponibles</h3>
-              <p className="mb-5 mt-1 text-sm text-slate-600">Explora nuestro ecosistema de productos.</p>
-              <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3">
-                {brands.map(brand => (
-                  <div key={brand.name} className="rounded-2xl border border-[#10243B]/10 bg-[#D5E0EC] p-6 shadow-sm">
-                    <div className="mb-5 h-1 w-12 rounded-full" style={{ background: brand.color }} />
-                    <h4 className="text-2xl font-black tracking-wide">{brand.name}</h4>
-                    <p className="mt-2 text-xs text-slate-600">{brand.detail}</p>
-                    <button
-                      onClick={() => {
-                        setOrigenCatalogo('Inicio')
-                        setProductoAbierto(null)
-                        setActive(brand.name)
-                      }}
-                      className="mt-6 flex items-center gap-2 text-xs font-semibold text-[#1769AA]"
-                    >
-                      Explorar marca <ArrowUpRight size={15} />
-                    </button>
-                  </div>
-                ))}
-              </div>
-            </section>
-
-            <section className="rounded-2xl border border-[#10243B]/10 bg-[#D5E0EC] p-5 shadow-sm md:p-6">
-              <div className="flex items-center gap-3">
-                <PlayCircle className="text-[#1769AA]" size={25} />
-                <div>
-                  <h3 className="font-bold">Próximamente</h3>
-                  <p className="mt-1 text-xs text-slate-600">
-                    Nuevas capacitaciones, recursos y herramientas comerciales.
-                  </p>
-                </div>
-              </div>
-            </section>
-
-            <footer className="border-t border-[#10243B]/15 py-6 text-center text-xs text-slate-600">
-              CAMPUS VIRTUAL · APRENDE. CONOCE. VENDE.
-            </footer>
-          </div>
-
         ) : ['TECNO', 'XIAOMI', 'SHARP'].includes(active) ? (
 
-          /* CATÁLOGO DE PRODUCTOS */
+          /* CATÁLOGO DE PRODUCTOS POR MARCA */
           <div className="mx-auto max-w-7xl space-y-7 p-4 sm:p-6 md:p-10">
-            <section>
-              <button
-                onClick={() => {
-                  setActive(origenCatalogo)
-                  setProductoAbierto(null)
-                }}
-                className="mb-5 text-sm font-semibold text-[#1769AA] hover:underline"
-              >
-                ← Volver a {origenCatalogo === 'Productos' ? 'Productos' : 'Inicio'}
-              </button>
-              <h2 className="text-3xl font-black">{active}</h2>
-              <p className="mt-2 text-sm text-slate-600">Explora los productos y conoce sus características.</p>
-            </section>
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <button
+                  onClick={() => setActive(origenCatalogo)}
+                  className="mb-3 text-sm font-semibold text-[#1769AA] hover:underline"
+                >
+                  ← Volver a {origenCatalogo}
+                </button>
+                <h2 className="text-3xl font-black">Productos {active}</h2>
+                <p className="mt-2 text-sm text-slate-600">
+                  Explora los equipos disponibles y sus características.
+                </p>
+              </div>
+            </div>
 
             {cargandoProductos ? (
-              <div className="rounded-2xl bg-[#D5E0EC] p-10 text-center">Cargando productos...</div>
+              <div className="rounded-2xl bg-[#D5E0EC] p-10 text-center">
+                Cargando productos...
+              </div>
             ) : errorProductos ? (
               <div className="rounded-2xl border border-red-200 bg-red-50 p-6 text-sm text-red-700">
-                No se pudieron cargar los productos: {errorProductos}
+                No se pudo cargar el catálogo: {errorProductos}
               </div>
             ) : productosMarca.length === 0 ? (
-              <div className="rounded-2xl border border-slate-200 bg-[#D5E0EC] p-10 text-center">
-                <Smartphone size={40} className="mx-auto text-slate-400" />
-                <h3 className="mt-4 text-lg font-bold">Próximamente nuevos productos</h3>
-                <p className="mt-2 text-sm text-slate-600">Todavía no hay productos cargados para {active}.</p>
+              <div className="rounded-2xl border border-[#10243B]/10 bg-[#D5E0EC] p-10 text-center">
+                <Smartphone size={42} className="mx-auto text-slate-400" />
+                <h3 className="mt-4 text-lg font-bold">Todavía no hay productos disponibles</h3>
+                <p className="mt-2 text-sm text-slate-600">
+                  Cuando se publiquen productos de esta marca aparecerán aquí.
+                </p>
               </div>
             ) : (
-              <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
                 {productosMarca.map(producto => (
-                  <article key={producto.id} className="overflow-hidden rounded-2xl border border-[#10243B]/10 bg-[#D5E0EC] shadow-sm transition hover:-translate-y-1 hover:shadow-md">
+                  <article key={producto.id} className="overflow-hidden rounded-2xl border border-[#10243B]/10 bg-[#D5E0EC] shadow-sm">
                     {producto.url ? (
-                      <button onClick={() => setProductoAbierto(producto)} className="block w-full cursor-zoom-in bg-white" title="Abrir imagen en tamaño completo">
-                        <img src={producto.url} alt={producto.titulo} className="h-56 w-full object-contain p-4" />
-                        <p className="pb-3 text-xs text-[#1769AA]">Clic para ampliar imagen</p>
+                      <button
+                        onClick={() => setProductoAbierto(producto)}
+                        className="block w-full bg-white"
+                      >
+                        <img
+                          src={producto.url}
+                          alt={producto.titulo}
+                          className="h-56 w-full object-contain p-4"
+                        />
                       </button>
                     ) : (
-                      <div className="flex h-56 items-center justify-center bg-white">
-                        <Image size={45} className="text-slate-300" />
+                      <div className="flex h-56 items-center justify-center bg-white text-slate-400">
+                        <Image size={42} />
                       </div>
                     )}
+
                     <div className="space-y-3 p-5">
-                      <span className="rounded-full bg-[#1769AA]/10 px-3 py-1 text-xs font-bold text-[#1769AA]">{producto.categoria || 'Producto'}</span>
+                      <span className="rounded-full bg-[#1769AA]/10 px-3 py-1 text-xs font-bold text-[#1769AA]">
+                        {producto.marca}
+                      </span>
                       <h3 className="text-lg font-black">{producto.titulo}</h3>
-                      {producto.descripcion && <p className="text-sm leading-6 text-slate-600">{producto.descripcion}</p>}
+                      {producto.descripcion && (
+                        <p className="text-sm leading-6 text-slate-600">{producto.descripcion}</p>
+                      )}
                       {producto.url && (
                         <button
                           onClick={() => descargarArchivo(producto)}
@@ -663,16 +689,31 @@ function App() {
                 ))}
               </div>
             )}
-
             {productoAbierto && (
-              <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#10243B]/90 p-4" onClick={() => setProductoAbierto(null)}>
-                <div className="relative max-h-[90vh] w-full max-w-4xl overflow-auto rounded-2xl bg-[#D5E0EC] p-4 shadow-2xl" onClick={e => e.stopPropagation()}>
-                  <button onClick={() => setProductoAbierto(null)} className="absolute right-4 top-4 z-10 rounded-full bg-[#10243B] p-2 text-white hover:bg-[#1769AA]">
+              <div
+                className="fixed inset-0 z-50 flex items-center justify-center bg-[#10243B]/90 p-4"
+                onClick={() => setProductoAbierto(null)}
+              >
+                <div
+                  className="relative max-h-[90vh] w-full max-w-5xl overflow-auto rounded-2xl bg-[#D5E0EC] p-4 shadow-2xl"
+                  onClick={e => e.stopPropagation()}
+                >
+                  <button
+                    onClick={() => setProductoAbierto(null)}
+                    className="absolute right-4 top-4 z-10 rounded-full bg-[#10243B] p-2 text-white hover:bg-[#1769AA]"
+                  >
                     <X size={20} />
                   </button>
                   <h3 className="mb-4 pr-12 text-lg font-bold">{productoAbierto.titulo}</h3>
-                  <img src={productoAbierto.url} alt={productoAbierto.titulo} className="mx-auto max-h-[65vh] w-full object-contain" />
-                  <button onClick={() => descargarArchivo(productoAbierto)} className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-[#10243B] px-4 py-3 text-sm font-bold text-white hover:bg-[#1769AA]">
+                  <img
+                    src={productoAbierto.url}
+                    alt={productoAbierto.titulo}
+                    className="mx-auto max-h-[70vh] w-full object-contain"
+                  />
+                  <button
+                    onClick={() => descargarArchivo(productoAbierto)}
+                    className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-[#10243B] px-4 py-3 text-sm font-bold text-white hover:bg-[#1769AA]"
+                  >
                     <Download size={18} /> Descargar imagen
                   </button>
                 </div>
@@ -685,22 +726,10 @@ function App() {
           /* BIBLIOTECA */
           <div className="mx-auto max-w-7xl space-y-7 p-4 sm:p-6 md:p-10">
             <section>
-              <h2 className="text-3xl font-black">Biblioteca comercial</h2>
+              <h2 className="text-3xl font-black">Biblioteca</h2>
               <p className="mt-2 text-sm text-slate-600">
-                Videos, imágenes y documentos para potenciar tus ventas.
+                Material de apoyo, fichas técnicas y recursos comerciales para tu día a día en tienda.
               </p>
-            </section>
-
-            <section className="rounded-2xl bg-[#10243B] p-6 text-white md:p-8">
-              <div className="flex items-center gap-3">
-                <BookOpen size={30} className="text-blue-300" />
-                <div>
-                  <h3 className="text-xl font-bold">Aprende. Aplica. Vende.</h3>
-                  <p className="mt-1 text-sm text-slate-300">
-                    Encuentra recursos prácticos para tu día a día en tienda.
-                  </p>
-                </div>
-              </div>
             </section>
 
             <section className="grid gap-4 sm:grid-cols-2">
@@ -847,7 +876,6 @@ function App() {
                 })}
               </div>
             )}
-
             {recursoAbierto && (
               <div
                 className="fixed inset-0 z-50 flex items-center justify-center bg-[#10243B]/90 p-4"
@@ -881,6 +909,7 @@ function App() {
           </div>
 
         ) : (
+
           <div className="mx-auto max-w-7xl p-6 md:p-10">
             <h2 className="text-2xl font-bold">{active}</h2>
             <p className="mt-2 text-sm text-slate-600">
@@ -890,7 +919,7 @@ function App() {
         )}
 
         {/* NAVEGACIÓN INFERIOR MÓVIL */}
-        <nav className="fixed bottom-0 left-0 right-0 z-20 grid grid-cols-5 gap-1 border-t border-slate-200 bg-white px-2 py-2 shadow-lg md:hidden">
+        <nav className="fixed bottom-0 left-0 right-0 z-20 grid grid-cols-7 gap-1 border-t border-slate-200 bg-white px-2 py-2 shadow-lg md:hidden">
           {navigation.map(([Icon, label]) => (
             <button
               key={label}
