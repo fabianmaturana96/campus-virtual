@@ -7,8 +7,7 @@ import {
   User,
   ChevronDown,
   MessageCircle,
-  Plus,
-  Info
+  Plus
 } from 'lucide-react'
 
 const API_URL = "https://austral-ai.fabianmaturana96.workers.dev/";
@@ -259,16 +258,6 @@ export default function Asistente() {
               )}
             </>
           )}
-        </div>
-
-        {/* AVISO INFORMATIVO */}
-        <div className="mx-4 mb-3 flex items-start gap-2 rounded-xl border border-blue-200 bg-blue-50 p-3 text-xs leading-5 text-blue-900">
-          <Info size={17} className="mt-0.5 shrink-0" />
-          <span>
-            Asistente conectado a inteligencia artificial. Sus respuestas
-            todavía no están basadas en la biblioteca interna de
-            capacitaciones de Austral Retail.
-          </span>
         </div>
 
         {/* CAMPO DE PREGUNTA */}
