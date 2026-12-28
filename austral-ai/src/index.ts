@@ -42,6 +42,14 @@ const DOCUMENTOS: Record<string, DocumentoPDF> = {
     titulo: "Viaje del Cliente",
     contenido_id: "f4c79857-6226-46a5-93d7-6d78ab29d458",
   },
+  tecno: {
+    clave: "tecno",
+    bucket: "Campus contenido",
+    path: "tecno/biblioteca/533230b1-08b0-498d-8f7e-1bbc51bf0e15.pdf",
+    marca: "TECNO",
+    titulo: "Roadmap TECNO Q4 Agosto 12",
+    contenido_id: "55f52108-e660-4655-9f85-96735a095b78",
+  },
   sharp: {
     clave: "sharp",
     bucket: "Campus contenido",

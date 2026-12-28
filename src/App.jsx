@@ -1,3 +1,4 @@
+
 import {
   LayoutDashboard,
   GraduationCap,
@@ -6,8 +7,6 @@ import {
   Library,
   Settings,
   ArrowUpRight,
-  BookOpen,
-  PlayCircle,
   Zap,
   Menu,
   X,
@@ -25,6 +24,7 @@ import Admin from './Admin'
 import Evaluaciones from './Evaluaciones'
 import Rendimiento from './Rendimiento'
 import Asistente from './Asistente'
+import Capacitaciones from './Capacitaciones'
 import { supabase } from './supabase'
 
 const modules = [
@@ -64,7 +64,6 @@ function App() {
   const [errorProductos, setErrorProductos] = useState('')
   const [productoAbierto, setProductoAbierto] = useState(null)
 
-  // Guarda desde dónde se ingresó al catálogo
   const [origenCatalogo, setOrigenCatalogo] = useState('Inicio')
 
   const [recursosBiblioteca, setRecursosBiblioteca] = useState([])
@@ -210,6 +209,7 @@ function App() {
       cancelado = true
     }
   }, [active])
+
   // Cargar Biblioteca
   useEffect(() => {
     let cancelado = false
@@ -393,7 +393,6 @@ function App() {
           </div>
 
           <div className="flex items-center gap-3 md:gap-5">
-            {/* AVATAR CON INICIALES DEL USUARIO */}
             <div
               title={perfil?.nombre || session.user.email || 'Usuario'}
               className="flex h-9 w-9 items-center justify-center rounded-full bg-[#1769AA] text-sm font-bold text-white"
@@ -447,6 +446,7 @@ function App() {
             </div>
           </div>
         )}
+
         {/* INICIO */}
         {active === 'Inicio' ? (
 
@@ -470,12 +470,9 @@ function App() {
               </div>
             </section>
 
-            {/* MÓDULOS */}
             <section>
               <div className="mb-5">
-                <h2 className="text-2xl font-black">
-                  Explora Campus Virtual
-                </h2>
+                <h2 className="text-2xl font-black">Explora Campus Virtual</h2>
                 <p className="mt-2 text-sm text-slate-600">
                   Selecciona una sección para comenzar.
                 </p>
@@ -495,9 +492,7 @@ function App() {
                         <Icon size={25} />
                       </div>
 
-                      <h3 className="text-lg font-black">
-                        {module.name}
-                      </h3>
+                      <h3 className="text-lg font-black">{module.name}</h3>
 
                       <p className="mt-2 text-sm leading-6 text-slate-600">
                         {module.description}
@@ -515,12 +510,9 @@ function App() {
               </div>
             </section>
 
-            {/* MARCAS */}
             <section>
               <div className="mb-5">
-                <h2 className="text-2xl font-black">
-                  Nuestras marcas
-                </h2>
+                <h2 className="text-2xl font-black">Nuestras marcas</h2>
                 <p className="mt-2 text-sm text-slate-600">
                   Explora los productos y contenidos de cada marca.
                 </p>
@@ -542,13 +534,8 @@ function App() {
                       style={{ backgroundColor: brand.color }}
                     />
 
-                    <h3 className="text-2xl font-black">
-                      {brand.name}
-                    </h3>
-
-                    <p className="mt-2 text-sm text-slate-600">
-                      {brand.detail}
-                    </p>
+                    <h3 className="text-2xl font-black">{brand.name}</h3>
+                    <p className="mt-2 text-sm text-slate-600">{brand.detail}</p>
 
                     <div className="mt-5 flex items-center gap-2 text-sm font-bold text-[#1769AA]">
                       Explorar productos
@@ -560,6 +547,10 @@ function App() {
             </section>
           </div>
 
+        ) : active === 'Capacitaciones' ? (
+
+          <Capacitaciones perfil={perfil} />
+
         ) : active === 'Asistente IA' ? (
 
           <Asistente />
@@ -570,7 +561,7 @@ function App() {
 
         ) : active === 'Administración' ? (
 
-          <Admin />
+          <Admin perfil={perfil} />
 
         ) : active === 'Evaluaciones' ? (
 
@@ -578,7 +569,6 @@ function App() {
 
         ) : active === 'Productos' ? (
 
-          /* SELECCIÓN DE MARCAS EN PRODUCTOS */
           <div className="mx-auto max-w-7xl space-y-7 p-4 sm:p-6 md:p-10">
             <section>
               <h2 className="text-3xl font-black">Catálogo de productos</h2>
@@ -614,7 +604,6 @@ function App() {
 
         ) : ['TECNO', 'XIAOMI', 'SHARP'].includes(active) ? (
 
-          /* CATÁLOGO DE PRODUCTOS POR MARCA */
           <div className="mx-auto max-w-7xl space-y-7 p-4 sm:p-6 md:p-10">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div>
@@ -689,6 +678,7 @@ function App() {
                 ))}
               </div>
             )}
+
             {productoAbierto && (
               <div
                 className="fixed inset-0 z-50 flex items-center justify-center bg-[#10243B]/90 p-4"
@@ -723,7 +713,6 @@ function App() {
 
         ) : active === 'Biblioteca' ? (
 
-          /* BIBLIOTECA */
           <div className="mx-auto max-w-7xl space-y-7 p-4 sm:p-6 md:p-10">
             <section>
               <h2 className="text-3xl font-black">Biblioteca</h2>
@@ -876,6 +865,7 @@ function App() {
                 })}
               </div>
             )}
+
             {recursoAbierto && (
               <div
                 className="fixed inset-0 z-50 flex items-center justify-center bg-[#10243B]/90 p-4"

@@ -8,10 +8,11 @@ import {
 } from 'lucide-react'
 import { supabase } from './supabase'
 import AdminEvaluaciones from './AdminEvaluaciones'
+import Capacitaciones from './Capacitaciones'
 
 const BUCKET = 'Campus contenido'
 
-export default function Admin() {
+export default function Admin({ perfil }) {
   const [seccionActiva, setSeccionActiva] = useState(null)
   const [promotores, setPromotores] = useState([])
   const [contenidos, setContenidos] = useState([])
@@ -743,6 +744,11 @@ export default function Admin() {
           </div>
         ) : seccionActiva === 'Evaluaciones' ? (
           <AdminEvaluaciones />
+        ) : seccionActiva === 'Capacitaciones' ? (
+          <Capacitaciones
+            perfil={perfil}
+            modoAdministracion={true}
+          />
         ) : (
           <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
             <h3 className="text-lg font-bold">Administrar {seccionActiva.toLowerCase()}</h3>
