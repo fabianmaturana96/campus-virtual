@@ -4,7 +4,7 @@ import {
   Users, GraduationCap, Smartphone, ClipboardCheck, BookOpen,
   ArrowLeft, RefreshCw, UserRound, Upload, FileText, Image,
   Download, LoaderCircle, CheckCircle, AlertCircle, Pencil,
-  Trash2, ArrowUp, ArrowDown, Save, X
+  Trash2, ArrowUp, ArrowDown, Save, X, Power, RotateCcw
 } from 'lucide-react'
 import { supabase } from './supabase'
 import AdminEvaluaciones from './AdminEvaluaciones'
@@ -32,6 +32,7 @@ export default function Admin({ perfil }) {
   const [archivo, setArchivo] = useState(null)
 
   const [filtroMarca, setFiltroMarca] = useState('TODAS')
+  const [filtroEstado, setFiltroEstado] = useState('TODOS')
   const [editando, setEditando] = useState(null)
   const [tituloEdicion, setTituloEdicion] = useState('')
   const [descripcionEdicion, setDescripcionEdicion] = useState('')
@@ -64,6 +65,56 @@ export default function Admin({ perfil }) {
     }
 
     setCargando(false)
+  }
+
+  async function cambiarEstadoPromotor(usuario) {
+    if (usuario.rol !== 'promotor') return
+
+    const nuevoEstado = usuario.estado === 'activo'
+      ? 'suspendido'
+      : 'activo'
+
+    const accion = nuevoEstado === 'suspendido'
+      ? 'suspender'
+      : 'reactivar'
+
+    const confirmar = window.confirm(
+      `¿Seguro que quieres ${accion} a ${usuario.nombre || usuario.email}?`
+    )
+
+    if (!confirmar) return
+
+    setError('')
+    setMensaje('')
+    setEliminando(usuario.id)
+
+    try {
+      const { data, error } = await supabase
+        .from('profiles')
+        .update({ estado: nuevoEstado })
+        .eq('id', usuario.id)
+        .eq('rol', 'promotor')
+        .select('id')
+
+      if (error) throw error
+
+      if (!data || data.length === 0) {
+        throw new Error('No se pudo actualizar el usuario. Comprueba los permisos de administrador.')
+      }
+
+      setMensaje(
+        nuevoEstado === 'suspendido'
+          ? 'Promotor suspendido correctamente.'
+          : 'Promotor reactivado correctamente.'
+      )
+
+      await cargarPromotores()
+    } catch (err) {
+      console.error('Error al cambiar estado:', err)
+      setError(err.message || 'No se pudo cambiar el estado del promotor.')
+    } finally {
+      setEliminando(null)
+    }
   }
 
   async function cargarContenidos() {
@@ -364,6 +415,15 @@ export default function Admin({ perfil }) {
       item => filtroMarca === 'TODAS' || item.marca === filtroMarca
     )
 
+    const promotoresFiltrados = promotores.filter(usuario => {
+      if (usuario.rol !== 'promotor') return false
+
+      if (filtroEstado === 'ACTIVOS') return usuario.estado === 'activo'
+      if (filtroEstado === 'SUSPENDIDOS') return usuario.estado === 'suspendido'
+
+      return true
+    })
+
     return (
       <div className="mx-auto max-w-7xl space-y-7 p-4 sm:p-6 md:p-10">
         <button
@@ -404,52 +464,99 @@ export default function Admin({ perfil }) {
 
         {seccionActiva === 'Promotores' ? (
           <div className="space-y-5">
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid gap-4 sm:grid-cols-3">
               <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
                 <p className="text-sm text-slate-500">Usuarios registrados</p>
                 <p className="mt-2 text-3xl font-black">{promotores.length}</p>
               </div>
+
               <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-                <p className="text-sm text-slate-500">Promotores</p>
-                <p className="mt-2 text-3xl font-black">
-                  {promotores.filter(usuario => usuario.rol === 'promotor').length}
+                <p className="text-sm text-slate-500">Promotores activos</p>
+                <p className="mt-2 text-3xl font-black text-green-600">
+                  {promotores.filter(usuario => usuario.rol === 'promotor' && usuario.estado === 'activo').length}
+                </p>
+              </div>
+
+              <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                <p className="text-sm text-slate-500">Promotores suspendidos</p>
+                <p className="mt-2 text-3xl font-black text-red-600">
+                  {promotores.filter(usuario => usuario.rol === 'promotor' && usuario.estado === 'suspendido').length}
                 </p>
               </div>
             </div>
 
-            {cargando && <p className="rounded-xl bg-slate-100 p-5 text-sm">Cargando usuarios...</p>}
+            {mensaje && (
+              <div className="flex items-center gap-2 rounded-xl border border-green-200 bg-green-50 p-4 text-sm text-green-700">
+                <CheckCircle size={18} />
+                {mensaje}
+              </div>
+            )}
 
             {error && (
-              <div className="rounded-xl border border-red-200 bg-red-50 p-5 text-sm text-red-700">
+              <div className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 p-5 text-sm text-red-700">
+                <AlertCircle size={18} className="shrink-0" />
                 {error}
               </div>
             )}
 
-            {!cargando && !error && promotores.length === 0 && (
-              <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center">
-                <UserRound className="mx-auto text-slate-400" size={36} />
-                <h3 className="mt-3 font-bold">No hay usuarios registrados</h3>
-                <p className="mt-1 text-sm text-slate-500">Los nuevos registros aparecerán aquí.</p>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 className="text-lg font-bold">Usuarios registrados</h3>
+                <p className="mt-1 text-sm text-slate-500">
+                  Administra el acceso de los promotores.
+                </p>
+              </div>
+
+              <select
+                value={filtroEstado}
+                onChange={e => setFiltroEstado(e.target.value)}
+                className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold"
+              >
+                <option value="TODOS">Todos los promotores</option>
+                <option value="ACTIVOS">Solo activos</option>
+                <option value="SUSPENDIDOS">Solo suspendidos</option>
+              </select>
+            </div>
+
+            {cargando && (
+              <div className="rounded-xl bg-slate-100 p-5 text-sm">
+                Cargando usuarios...
               </div>
             )}
 
-            {!cargando && !error && promotores.length > 0 && (
+            {!cargando && !error && promotoresFiltrados.length === 0 && (
+              <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center">
+                <UserRound className="mx-auto text-slate-400" size={36} />
+                <h3 className="mt-3 font-bold">No hay promotores en esta categoría</h3>
+                <p className="mt-1 text-sm text-slate-500">
+                  Prueba seleccionando otro filtro.
+                </p>
+              </div>
+            )}
+
+            {!cargando && !error && promotoresFiltrados.length > 0 && (
               <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
                 <table className="w-full text-left text-sm">
                   <thead className="bg-slate-100 text-slate-600">
                     <tr>
                       <th className="p-4">Nombre</th>
                       <th className="p-4">Correo</th>
-                      <th className="p-4">Rol</th>
                       <th className="p-4">Estado</th>
+                      <th className="p-4">Acciones</th>
                     </tr>
                   </thead>
+
                   <tbody>
-                    {promotores.map(usuario => (
+                    {promotoresFiltrados.map(usuario => (
                       <tr key={usuario.id} className="border-t border-slate-100">
-                        <td className="p-4 font-semibold">{usuario.nombre || 'Sin nombre'}</td>
-                        <td className="p-4">{usuario.email || 'Sin correo'}</td>
-                        <td className="p-4 capitalize">{usuario.rol}</td>
+                        <td className="p-4 font-semibold">
+                          {usuario.nombre || 'Sin nombre'}
+                        </td>
+
+                        <td className="p-4">
+                          {usuario.email || 'Sin correo'}
+                        </td>
+
                         <td className="p-4">
                           <span className={`rounded-full px-3 py-1 text-xs font-semibold ${
                             usuario.estado === 'activo'
@@ -459,12 +566,38 @@ export default function Admin({ perfil }) {
                             {usuario.estado || 'Sin estado'}
                           </span>
                         </td>
+
+                        <td className="p-4">
+                          <button
+                            onClick={() => cambiarEstadoPromotor(usuario)}
+                            disabled={eliminando === usuario.id}
+                            className={`flex items-center gap-2 whitespace-nowrap rounded-lg px-3 py-2 text-xs font-semibold disabled:cursor-not-allowed disabled:opacity-50 ${
+                              usuario.estado === 'activo'
+                                ? 'border border-red-200 text-red-600 hover:bg-red-50'
+                                : 'border border-green-200 text-green-700 hover:bg-green-50'
+                            }`}
+                          >
+                            {eliminando === usuario.id ? (
+                              <LoaderCircle size={15} className="animate-spin" />
+                            ) : usuario.estado === 'activo' ? (
+                              <Power size={15} />
+                            ) : (
+                              <RotateCcw size={15} />
+                            )}
+
+                            {usuario.estado === 'activo' ? 'Suspender' : 'Reactivar'}
+                          </button>
+                        </td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
               </div>
             )}
+
+            <p className="text-xs text-slate-500">
+              Suspender conserva el perfil y el historial del promotor. Reactivar devuelve su estado a activo.
+            </p>
           </div>
         ) : esProducto || esBiblioteca ? (
           <div className="space-y-7">
